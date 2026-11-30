@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+/* 호스트 데모 페이지 — Tailwind preflight가 버튼/입력/링크의 기본 모양을 지우므로 최소 스타일을 되살린다. */
+@layer base {
+    body {
+        padding: 16px;
+        font-family: system-ui, sans-serif;
+        color: #1b1c22;
+    }
+    a {
+        color: #2563eb;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+    a:hover {
+        color: #1d4ed8;
+    }
+    input {
+        padding: 6px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        margin-right: 8px;
+    }
+    button {
+        padding: 6px 14px;
+        border: 1px solid #4736d6;
+        border-radius: 6px;
+        background: #5a47e8;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #4736d6;
+    }
+    /* 비활성 버튼은 눈으로 구분돼야 한다 — 인라인 style 로 색을 준 버튼에도 먹도록 opacity 를 쓴다. */
+    button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+    h1 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 8px 0;
+    }
+    ul {
+        list-style: disc;
+        padding-left: 1.5rem;
+    }
+}
