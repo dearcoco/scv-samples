@@ -2,6 +2,7 @@ import './index.css';
 import { useEffect, useState, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BlankEditorPage } from './pages/BlankEditorPage.js';
+import { HlEditor1Page } from './pages/hl-editor-1/HlEditor1Page.js';
 import { PdfTransformPage } from './pages/pdf-transform/PdfTransformPage.js';
 
 /** 예제 목록 — `#/<route>` 로 연다. 예제를 더할 때 여기에 한 줄을 더한다. */
@@ -17,6 +18,12 @@ const SAMPLES: readonly { route: string; title: string; description: string; ren
         title: 'pdf transform',
         description: 'PDF 점검 결과(CheckLine)를 받아, 원본 PDF 의 쪽을 주문 크기의 문서에 앉혀 고치고 저장 · PDF 생성까지 하는 예제',
         render: () => <PdfTransformPage />,
+    },
+    {
+        route: 'hl-editor-1',
+        title: '검수용 에디터 1',
+        description: 'scv-base-editor 의 명령 · 이벤트를 거의 전부 눌러 볼 수 있는 화면 — 툴바 · 자산 사이드바 · 속성 패널 · 스프레드 목록을 호스트가 그린다',
+        render: () => <HlEditor1Page />,
     },
 ];
 

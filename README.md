@@ -6,6 +6,7 @@ scv4-sdk 만으로 에디터를 자기 페이지에 띄우는 예제 모음입�
 | --- | --- | --- |
 | blank editor | `#/blank` | scv-base-editor 를 빈 문서로 띄우는 가장 작은 예제 |
 | pdf transform | `#/pdf-transform` | PDF 점검 결과를 받아, 원본 PDF 의 쪽을 주문 크기의 문서에 앉혀 고치고 저장 · PDF 생성까지 한다 |
+| 검수용 에디터 1 | `#/hl-editor-1` | scv-base-editor 의 명령 · 이벤트를 거의 전부 눌러 볼 수 있는 화면. 툴바 · 자산 사이드바 · 속성 패널 · 스프레드 목록을 페이지가 그린다 |
 
 ## 실행
 
@@ -17,7 +18,7 @@ cp .env.example .env.local   # 파트너 API 키를 넣는다
 npm run dev                  # http://127.0.0.1:5177
 ```
 
-에디터 호스트가 떠 있어야 합니다. 기본값은 `http://127.0.0.1:5174` 이고 `.env.local` 의 `VITE_SCV_EDITOR_ORIGIN` 으로 바꿉니다.
+에디터 호스트가 떠 있어야 합니다. `.env.local` 의 `VITE_SCV_EDITOR_ORIGIN`.
 SDK(`/js/scv4-sdk.js`), 에디터(`/embed`), 토큰 발급(`/api/auth.token`)이 모두 그 호스트에서 나옵니다.
 
 ## pdf transform 예제
@@ -52,6 +53,7 @@ SDK 에서 쓰는 것은 시작값 `newDocument`(빈 문서의 크기 · 스프�
 | `src/sdk/scv4-sdk.d.ts` | SDK 의 타입 선언 — 에디터 호스트의 `/js/scv4-sdk.d.ts` 사본 |
 | `src/api.ts` | 파트너 키로 세션 토큰을 받는다 |
 | `src/pages/` | 예제 페이지 |
+| `src/pages/hl-editor-1/` | 검수용 에디터 1 — `AssetPanel.tsx`(자산 사이드바, 캔버스로 끌어다 놓기), `DataPanel.tsx`(데이터 필드) |
 | `src/pages/pdf-transform/` | pdf transform 예제 — `check-line.ts`(점검 항목 → 에디터에 넘길 값), `EditorPanel.tsx`(에디터 둘레의 UI) |
 | `src/main.tsx` | 예제 목록과 해시 라우팅 |
 
