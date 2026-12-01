@@ -743,6 +743,8 @@ export interface ScvBaseEditorParams {
 	templateId?: string;
 	/** templateId 로 열 때의 옵션 — 미지정 항목은 템플릿 레코드 기준. */
 	createProjectOption?: TemplateEditorCreateProjectOption;
+	/** 빈 문서로 시작한다 — projectId · templateId 를 주지 않았을 때. 1.6 추가. */
+	newDocument?: ScvBaseEditorNewDocument;
 	/** template-editor 와 같은 주입값. 언어는 `config.lang`. chrome 을 숨기는 플래그는 iframe 이 강제하므로 보낼 필요가 없다. */
 	config?: TemplateEditorConfig;
 	/**
@@ -752,6 +754,39 @@ export interface ScvBaseEditorParams {
 	 * 로드할 때 한 번 정한다. 글자를 편집하는 동안에는 어떤 항목도 처리하지 않는다 (키는 텍스트 입력으로 간다).
 	 */
 	hotkeys?: ScvBaseEditorHotkey[];
+}
+/** 빈 문서 — 템플릿에서 나오지 않은 문서(PDF 쪽을 앉히는 문서 등)를 시작할 때. 길이는 mm. */
+export interface ScvBaseEditorNewDocument {
+	/** 문서 크기 · 재단 여백 · 안전 여백. */
+	size: TemplateEditorPageSize;
+	/** 스프레드 수. 기본 1. */
+	spreadCount?: number;
+	/** 건수. 주지 않으면 스프레드 수로 정한다 (2장 이하면 1건, 넘으면 장마다 1건). */
+	caseCount?: number;
+	/** 건당 페이지. 주지 않으면 스프레드 수로 정한다. */
+	pagePerCase?: number;
+	/**
+	 * 저장(project.save)할 때 프로젝트가 가리킬 템플릿. 템플릿의 내용은 열지 않는다.
+	 * 주지 않으면 이 문서는 저장할 수 없다 (save-check-failed · template-required).
+	 */
+	saveTemplateId?: string;
+}
+/** 스프레드에 앉힐 원본 PDF 의 한 쪽 (pdfPage.place). 길이는 mm. */
+export interface ScvBaseEditorPdfPage {
+	/** 원본 PDF 안의 쪽 번호 (1부터). */
+	pageNumber: number;
+	width: number;
+	height: number;
+	/** 쪽의 회전 (도) — 0 · 90 · 180 · 270. 기본 0. */
+	angle?: number;
+	/** 원본 PDF 의 주소 — 인쇄용 PDF 를 만들 때 이 파일의 그 쪽이 들어간다. */
+	pdfUrl: string;
+	/** 원본 PDF 의 전체 쪽수. */
+	pageCount: number;
+	/** 캔버스에 그릴 그림의 주소. CORS 로 읽을 수 있어야 한다. */
+	thumbUrl: string;
+	/** 작은 그림의 주소 — 주지 않으면 thumbUrl 을 쓴다. */
+	smallThumbUrl?: string;
 }
 export type ScvBaseEditorColor = {
 	kind: "rgb";
@@ -1327,6 +1362,17 @@ export type ScvBaseEditorCommands = {
 	"spread.setCurrent": {
 		args: {
 			index: number;
+		};
+		result: undefined;
+	};
+	/**
+	 * 원본 PDF 의 한 쪽을 그 스프레드(0부터) 한가운데에 원래 크기로 앉힌다. 스프레드마다 하나다 — 이미 앉은 쪽은 바뀐다.
+	 * 현재 스프레드는 바꾸지 않는다. 실행 취소 기록에 남지 않는다. 그림을 받지 못하면 load-failed. 1.6 추가.
+	 */
+	"pdfPage.place": {
+		args: {
+			spreadIndex: number;
+			page: ScvBaseEditorPdfPage;
 		};
 		result: undefined;
 	};

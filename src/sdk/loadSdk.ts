@@ -6,7 +6,9 @@ import type * as Sdk from './scv4-sdk.js';
 /** SDK 모듈 전체 (`window.Scv4Embed`). */
 export type Scv4Sdk = typeof Sdk;
 // 페이지들이 쓰는 SDK 타입은 이 모듈을 거쳐 가져온다.
-export type { EmbedClient, ScvBaseEditorParams, ScvBaseEditorState } from './scv4-sdk.js';
+export type {
+    EmbedClient, ScvBaseEditorParams, ScvBaseEditorPdfPage, ScvBaseEditorState, ScvBaseEditorThumbnail,
+} from './scv4-sdk.js';
 
 /** 에디터 호스트의 출처 — SDK · 에디터 · 토큰 발급이 모두 여기서 나온다. */
 export const EDITOR_ORIGIN = new URL(

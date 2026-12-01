@@ -2,6 +2,7 @@ import './index.css';
 import { useEffect, useState, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BlankEditorPage } from './pages/BlankEditorPage.js';
+import { PdfTransformPage } from './pages/pdf-transform/PdfTransformPage.js';
 
 /** 예제 목록 — `#/<route>` 로 연다. 예제를 더할 때 여기에 한 줄을 더한다. */
 const SAMPLES: readonly { route: string; title: string; description: string; render: () => ReactElement }[] = [
@@ -10,6 +11,12 @@ const SAMPLES: readonly { route: string; title: string; description: string; ren
         title: 'blank editor',
         description: 'scv-base-editor 를 빈 문서로 띄우는 가장 작은 예제',
         render: () => <BlankEditorPage />,
+    },
+    {
+        route: 'pdf-transform',
+        title: 'pdf transform',
+        description: 'PDF 점검 결과(CheckLine)를 받아, 원본 PDF 의 쪽을 주문 크기의 문서에 앉혀 고치고 저장 · PDF 생성까지 하는 예제',
+        render: () => <PdfTransformPage />,
     },
 ];
 

@@ -5,6 +5,7 @@ scv4-sdk 만으로 에디터를 자기 페이지에 띄우는 예제 모음입�
 | 예제 | 주소 | 내용 |
 | --- | --- | --- |
 | blank editor | `#/blank` | scv-base-editor 를 빈 문서로 띄우는 가장 작은 예제 |
+| pdf transform | `#/pdf-transform` | PDF 점검 결과를 받아, 원본 PDF 의 쪽을 주문 크기의 문서에 앉혀 고치고 저장 · PDF 생성까지 한다 |
 
 ## 실행
 
@@ -19,6 +20,30 @@ npm run dev                  # http://127.0.0.1:5177
 에디터 호스트가 떠 있어야 합니다. 기본값은 `http://127.0.0.1:5174` 이고 `.env.local` 의 `VITE_SCV_EDITOR_ORIGIN` 으로 바꿉니다.
 SDK(`/js/scv4-sdk.js`), 에디터(`/embed`), 토큰 발급(`/api/auth.token`)이 모두 그 호스트에서 나옵니다.
 
+## pdf transform 예제
+
+고객이 올린 PDF 가 주문한 크기와 맞지 않을 때 에디터에서 직접 맞추게 하는 흐름입니다.
+
+1. CheckLine id 를 넣고 불러옵니다. Templar(PDF 자동 점검)에서 점검 항목을 받아 점검 결과와 주문 내용을 만듭니다.
+2. "에디터로 수정하기"를 누르면 scv-base-editor 가 주문 크기의 빈 문서로 뜨고, PDF 의 쪽이 스프레드에 차례로 앉습니다.
+3. 왼쪽 목록의 쪽을 아래 스프레드 목록에 끌어다 놓으면 그 스프레드의 쪽이 바뀝니다. 크기 · 위치는 캔버스에서 맞춥니다.
+4. "저장"을 누르면 프로젝트를 만들고 이어서 PDF 를 만들어 내려받습니다.
+
+`.env.local` 에 값이 더 필요합니다.
+
+| 값 | 내용 |
+| --- | --- |
+| `VITE_SCV_DEFAULT_TEMPLATE_ID` | 저장할 때 프로젝트가 가리킬 템플릿 id. 없으면 저장이 실패합니다 |
+| `VITE_SCV_CUSTOMER_UID` | 프로젝트의 주인이 될 고객 |
+| `VITE_DEFAULT_TEMPLAR_ID` | 입력란에 미리 채울 CheckLine id (선택) |
+
+SDK 에서 쓰는 것은 시작값 `newDocument`(빈 문서의 크기 · 스프레드 수 · 건수 · 저장용 템플릿)와 명령
+`pdfPage.place` · `spread.*` · `view.zoomIn` · `view.zoomOut` · `project.save` · `pdf.download`,
+이벤트 `thumbnails.changed` · `spread.changed` 입니다.
+
+쪽 썸네일을 `<img>` 로 보여 줄 때는 `crossOrigin="anonymous"` 를 붙입니다. 에디터가 같은 주소를 CORS 로 읽는데,
+페이지가 먼저 CORS 없이 받으면 CDN 이 CORS 헤더 없는 응답을 캐시해 에디터 쪽 로딩이 실패합니다.
+
 ## 구성
 
 | 파일 | 내용 |
@@ -27,6 +52,7 @@ SDK(`/js/scv4-sdk.js`), 에디터(`/embed`), 토큰 발급(`/api/auth.token`)이
 | `src/sdk/scv4-sdk.d.ts` | SDK 의 타입 선언 — 에디터 호스트의 `/js/scv4-sdk.d.ts` 사본 |
 | `src/api.ts` | 파트너 키로 세션 토큰을 받는다 |
 | `src/pages/` | 예제 페이지 |
+| `src/pages/pdf-transform/` | pdf transform 예제 — `check-line.ts`(점검 항목 → 에디터에 넘길 값), `EditorPanel.tsx`(에디터 둘레의 UI) |
 | `src/main.tsx` | 예제 목록과 해시 라우팅 |
 
 ## SDK 타입 선언 갱신
