@@ -63,6 +63,10 @@ export interface TemplateEditorConfig {
 	partnerId?: string;
 	partnerName?: string;
 	merchantId?: string;
+	/**
+	 * 화면 문구의 언어 — ko · en · ja. `ja-JP` 처럼 지역 코드가 붙어도 된다.
+	 * 생략하거나 비우면 ko, 그 밖의 언어는 en 으로 나온다. 에디터를 시작한 뒤에는 바꾸지 않는다.
+	 */
 	lang?: string;
 	customerUid?: string;
 	title?: string;

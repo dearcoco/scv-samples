@@ -57,15 +57,12 @@ SDK 에서 쓰는 것은 시작값 `newDocument`(빈 문서의 크기 · 스프�
 | `src/pages/pdf-transform/` | pdf transform 예제 — `check-line.ts`(점검 항목 → 에디터에 넘길 값), `EditorPanel.tsx`(에디터 둘레의 UI) |
 | `src/main.tsx` | 예제 목록과 해시 라우팅 |
 
-## SDK 타입 선언 갱신
+## 이 저장소는 생성물입니다
 
-`src/sdk/scv4-sdk.d.ts` 는 손으로 고치지 않습니다. SDK 가 바뀌면 scv4 저장소에서 다시 받습니다.
+원본은 scv4 모노레포의 `apps/embed-samples` 입니다. 예제는 거기서 고치고, `pnpm samples:export` 로 이 저장소에 내보냅니다.
+**이 저장소에서 직접 고친 것은 다음 내보내기 때 덮어써집니다.** 이 저장소가 따로 갖는 것은 락파일(`package-lock.json` · `bun.lock`)과 `CLAUDE.md` 뿐입니다.
 
-```bash
-# scv4 저장소에서 — SDK 를 빌드하고 이 저장소의 src/sdk/ 에 복사한다
-pnpm sdk:export                       # 대상 기본값: ../scv-samples
-pnpm sdk:export <scv-samples 의 경로>  # 또는 SCV_SAMPLES_DIR
-```
+`src/sdk/scv4-sdk.d.ts` 도 같이 내보내집니다. 손으로 고치지 않습니다.
 
 런타임(`scv4-sdk.js`)은 이 저장소에 두지 않습니다. SDK 와 에디터는 같은 배포에서 나가므로, 페이지가 뜰 때 에디터 호스트에서 받아야 버전이 맞습니다.
 
