@@ -14,6 +14,12 @@ const SAMPLES: readonly { route: string; title: string; description: string; ren
         render: () => <BlankEditorPage />,
     },
     {
+        route: 'blank',
+        title: 'blank editor',
+        description: 'scv-base-editor 를 빈 문서로 띄우는 가장 작은 예제',
+        render: () => <BlankEditorPage />,
+    },    
+    {
         route: 'pdf-transform',
         title: 'pdf transform',
         description: 'PDF 점검 결과(CheckLine)를 받아, 원본 PDF 의 쪽을 주문 크기의 문서에 앉혀 고치고 저장 · PDF 생성까지 하는 예제',
