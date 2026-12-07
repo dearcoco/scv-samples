@@ -1098,6 +1098,13 @@ export interface ScvBaseEditorAssetListArgs {
 	/** 1부터 (기본 1). */
 	page?: number;
 }
+/** `selection.getImage` 의 결과 — Blob 은 postMessage(structured clone)를 그대로 건넌다. */
+export interface ScvBaseEditorSelectedImage {
+	blob: Blob;
+	/** 원본 크기 (px). */
+	width: number;
+	height: number;
+}
 /** 호스트에서 끌어다 놓을 수 있는 자산 종류. */
 export type ScvBaseEditorDragKind = "clipart" | "logo" | "textPreset" | "myImage" | "photo" | "background" | "myDesign";
 /** `selection.setDieline` 의 인자 — 바꿀 것만 준다. 빠진 것은 지금 값(칼선이 없었으면 에디터 기본값). */
@@ -1595,6 +1602,26 @@ export type ScvBaseEditorCommands = {
 	};
 	/** 선택된 프레임에 넣는다. 선택이 프레임이 아니면 wrong-selection. */
 	"myImage.insertToFrame": {
+		args: {
+			id: string;
+		};
+		result: undefined;
+	};
+	/**
+	 * 선택된 이미지의 원본 — 파일 그대로(다시 인코딩하지 않는다)와 픽셀 크기. 호스트가 이미지를 가공할 때(배경 제거 등) 쓴다.
+	 * 선택이 이미지 도형 하나일 때만 된다 (selection.kind === 'image', count === 1) — 그룹 · 프레임 안의 이미지는 wrong-selection.
+	 * 원본을 받지 못하면 load-failed.
+	 */
+	"selection.getImage": {
+		args: undefined;
+		result: ScvBaseEditorSelectedImage;
+	};
+	/**
+	 * 선택된 이미지의 그림을 내 이미지(myImage.list / upload 로 받은 id)로 바꾼다. 위치 · 각도 · 순서 · 스타일은 그대로고
+	 * 선택도 남는다 (undo 한 번). 픽셀 크기가 같으면 크기도 그대로, 다르면 지금 상자 안에 새 그림의 비율로 맞춘다.
+	 * 선택이 이미지 도형 하나가 아니면 wrong-selection, 잠겨 있으면 selection-locked.
+	 */
+	"selection.replaceImage": {
 		args: {
 			id: string;
 		};

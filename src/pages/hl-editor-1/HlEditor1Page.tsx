@@ -21,6 +21,9 @@ import {
 } from '../../sdk/loadSdk.js';
 import { requestToken } from '../../api.js';
 import { AssetPanel } from './AssetPanel.js';
+import {
+    REMOVE_BACKGROUND_AVAILABLE, REMOVE_BACKGROUND_STEP_LABEL, removeBackground, type RemoveBackgroundStep,
+} from './remove-background.js';
 import { DataPanel } from './DataPanel.js';
 
 type SidebarTab = 'template' | 'photo' | 'clipart' | 'logo' | 'textPreset' | 'background' | 'myImage' | 'myDesign' | 'data';
@@ -200,6 +203,10 @@ export function HlEditor1Page() {
     const [log, setLog] = useState<string[]>([]);
     const [state, dispatch] = useReducer(mirrorReducer, null);
     const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+    /** 배경 제거가 도는 동안의 단계 — null 이 아니면 캔버스를 가린다. */
+    const [bgStep, setBgStep] = useState<RemoveBackgroundStep | null>(null);
+    /** 내 이미지 목록을 다시 받게 하는 번호 — 배경 제거가 새 이미지를 올린 뒤 올린다. */
+    const [myImageVersion, setMyImageVersion] = useState(0);
     const [focusInIframe, setFocusInIframe] = useState(false);
     const [fonts, setFonts] = useState<ScvBaseEditorFont[]>([]);
     // 템플릿 사이드바 — 목록은 에디터에 물어서 받는다 (호스트는 /api 를 부르지 않는다).
@@ -338,6 +345,20 @@ export function HlEditor1Page() {
         );
     }
 
+    /** 이미지 배경 제거 — 선택된 이미지를 배경이 지워진 것으로 바꾼다 (remove-background.ts). */
+    function runRemoveBackground(): void {
+        const embed = embedRef.current;
+        if (!embed || bgStep !== null) return;
+        setContextMenu(null);
+        // 도는 동안 선택이 바뀌면 다른 도형이 바뀐다 — 캔버스를 가리고(아래 오버레이) 키 입력도 iframe 에서 뗀다.
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        setBgStep('download');
+        removeBackground(embed, setBgStep).then(
+            (asset) => { setMyImageVersion(v => v + 1); pushLog(`ok 이미지 배경 제거 → ${asset.name || asset.id}`); },
+            (e: unknown) => pushLog(`ERR 이미지 배경 제거: ${describeError(e)}`),
+        ).finally(() => setBgStep(null));
+    }
+
     /** 프로젝트로 저장 — 저장하면 문서의 projectId 가 정해지고 document.changed 로 온다. */
     function saveProject(saveAs: boolean): void {
         const embed = embedRef.current;
@@ -458,7 +479,7 @@ export function HlEditor1Page() {
                     </div>
                     {tab !== 'template' && tab !== 'data' && (
                         <AssetPanel
-                            key={tab} kind={tab} getEmbed={() => embedRef.current} ready={state !== null}
+                            key={tab === 'myImage' ? `myImage-${myImageVersion}` : tab} kind={tab} getEmbed={() => embedRef.current} ready={state !== null}
                             frameSelected={sel?.count === 1 && sel.kind === 'frame'} background={state?.background} log={pushLog}
                         />
                     )}
@@ -542,6 +563,19 @@ export function HlEditor1Page() {
                             {action({ command: 'frame.remove', label: '이미지 빼기' })}
                         </div>
                     )}
+                    {/* 배경 제거가 도는 동안 — 캔버스를 가려 선택이 바뀌지 않게 하고 진행 단계를 보여 준다 */}
+                    {bgStep && (
+                        <div
+                            className="absolute inset-0 z-10 flex items-center justify-center bg-white/60"
+                            onClick={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()}
+                            role="status" aria-live="polite" data-testid="hl-remove-background-busy"
+                        >
+                            <div className="flex items-center gap-2 rounded border border-slate-300 bg-white px-3 py-2 text-xs shadow">
+                                <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-500" />
+                                {REMOVE_BACKGROUND_STEP_LABEL[bgStep]}
+                            </div>
+                        </div>
+                    )}
                     {contextMenu && (
                         <div
                             className="absolute flex flex-col gap-1 rounded border border-slate-300 bg-white p-1 shadow"
@@ -549,6 +583,14 @@ export function HlEditor1Page() {
                             data-testid="hl-context-menu"
                         >
                             {CONTEXT_MENU.map(action)}
+                            {REMOVE_BACKGROUND_AVAILABLE && (
+                                <button
+                                    className={btn} disabled={!(sel?.count === 1 && sel.kind === 'image' && !sel.locked)}
+                                    onClick={runRemoveBackground} data-testid="hl-remove-background"
+                                >
+                                    이미지 배경 제거
+                                </button>
+                            )}
                         </div>
                     )}
                 </div>
